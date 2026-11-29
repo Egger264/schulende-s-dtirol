@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>🎓 Schulende Südtirol</title>
+
+<link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#4facfe">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Schulende">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+    color:white;
+}
+
+.card{
+    width:100%;
+    max-width:500px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(12px);
+    border-radius:25px;
+    padding:25px;
+    box-shadow:0 8px 25px rgba(0,0,0,.2);
+    text-align:center;
+}
+
+h1{
+    font-size:2rem;
+    margin-bottom:10px;
+}
+
+.timer{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin:25px 0;
+}
+
+.box{
+    background:rgba(255,255,255,.15);
+    border-radius:15px;
+    padding:15px;
+}
+
+.value{
+    font-size:2rem;
+    font-weight:bold;
+    color:#ffe600;
+}
+
+.label{
+    margin-top:5px;
+}
+
+.progress{
+    margin-top:20px;
+}
+
+.progress-bar{
+    height:20px;
+    background:rgba(255,255,255,.25);
+    border-radius:30px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    background:#ffe600;
+    height:100%;
+    width:0%;
+    transition:.5s;
+}
+
+#percent{
+    margin-bottom:10px;
+    font-weight:bold;
+}
+
+.footer{
+    margin-top:15px;
+}
+
+@media (max-width:600px){
+    .timer{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .value{
+        font-size:1.8rem;
+    }
+
+    h1{
+        font-size:1.7rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>🎓 Countdown bis zum Schulende</h1>
+<p>16. Juni 2027</p>
+
+<div class="timer">
+
+<div class="box">
+<div class="value" id="days">0</div>
+<div class="label">Tage</div>
+</div>
+
+<div class="box">
+<div class="value" id="hours">0</div>
+<div class="label">Stunden</div>
+</div>
+
+<div class="box">
+<div class="value" id="minutes">0</div>
+<div class="label">Minuten</div>
+</div>
+
+<div class="box">
+<div class="value" id="seconds">0</div>
+<div class="label">Sekunden</div>
+</div>
+
+</div>
+
+<div class="progress">
+
+<div id="percent">0 % geschafft</div>
+
+<div class="progress-bar">
+<div class="progress-fill" id="bar"></div>
+</div>
+
+</div>
+
+<div class="footer" id="remaining"></div>
+
+</div>
+
+<script>
+
+const schoolStart = new Date("2026-09-07T00:00:00");
+const schoolEnd = new Date("2027-06-16T00:00:00");
+
+function update() {
+
+const now = new Date();
+const diff = schoolEnd - now;
+
+if(diff <= 0){
+document.body.innerHTML =
+"<h1 style='color:white;text-align:center'>🎉 Endlich Ferien! ☀️</h1>";
+return;
+}
+
+const days = Math.floor(diff / (1000*60*60*24));
+const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+const minutes = Math.floor((diff % (1000*60*60)) / (1000*60));
+const seconds = Math.floor((diff % (1000*60)) / 1000);
+
+document.getElementById("days").textContent = days;
+document.getElementById("hours").textContent = hours;
+document.getElementById("minutes").textContent = minutes;
+document.getElementById("seconds").textContent = seconds;
+
+const progress =
+((now - schoolStart) / (schoolEnd - schoolStart)) * 100;
+
+const clamped = Math.max(
+0,
+Math.min(progress,100)
+);
+
+document.getElementById("bar").style.width =
+clamped + "%";
+
+document.getElementById("percent").textContent =
+clamped.toFixed(1) + "% geschafft";
+
+document.getElementById("remaining").textContent =
+"Noch " + days + " Tage, " +
+hours + " Stunden und " +
+minutes + " Minuten bis zu den Ferien";
+}
+
+update();
+setInterval(update,1000);
+
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("sw.js");
+}
+
+</script>
+
+</body>
+</html>
